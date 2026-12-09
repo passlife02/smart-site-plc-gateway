@@ -1,0 +1,45 @@
+DATA_BLOCK "DB_Points"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+// IO 点位表（与 gateway/devices.py 保持一致，改一处就要同步另一处）
+// 6 台从站：DI 22 / DO 12 / AI 12
+
+   VAR
+      // ---- 从站 1 温湿度变送器（环境监测区）----
+      Temp : Real;
+      Humi : Real;
+
+      // ---- 从站 2 扬尘监测仪（环境监测区）----
+      Pm25 : Real;
+      Pm10 : Real;
+
+      // ---- 从站 3 噪声监测仪（环境监测区）----
+      Noise : Real;
+
+      // ---- 从站 4 塔机幅度重量（塔机安全区）----
+      Radius : Real;
+      Load : Real;
+
+      // ---- 从站 5 塔机力矩风速（塔机安全区）----
+      TorquePct : Real;
+      Wind : Real;
+
+      // ---- 从站 6 配电箱电参数（配电区）----
+      Volt : Real;
+      Curr : Real;
+      Power : Real;
+
+      // ---- 联锁输出 ----
+      HoistEnable : Bool;
+      TrolleyEnable : Bool;
+
+      // ---- 通讯状态（每台从站一个位）----
+      LinkOk : Array[1..6] of Bool;
+
+      // ---- 报警字（按位对应上面的通道）----
+      AlarmWord : Word;
+   END_VAR
+
+BEGIN
+
+END_DATA_BLOCK

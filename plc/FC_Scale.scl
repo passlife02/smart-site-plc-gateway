@@ -1,0 +1,38 @@
+FUNCTION "FC_Scale" : Real
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+// 模拟量换算。S7-1200 的满量程码值是 0..27648（对应 0..100%），
+// 4~20mA 变送器接进来时零点不是 0 而是 4mA 对应的码值，
+// 这一点没搞清就会出现「量程标定偏移」——本项目排障记录里的第 2 类问题。
+
+   VAR_INPUT
+      Raw : Int;
+      RawMin : Int := 0;
+      RawMax : Int := 27648;
+      EngMin : Real;
+      EngMax : Real;
+   END_VAR
+
+   VAR_TEMP
+      Span : Int;
+   END_VAR
+
+BEGIN
+	#Span := #RawMax - #RawMin;
+	IF #Span = 0 THEN
+	    #FC_Scale := #EngMin;
+	    RETURN;
+	END_IF;
+
+	// 先钳位再换算：断线时 Raw 可能为负或超量程
+	IF #Raw <= #RawMin THEN
+	    #FC_Scale := #EngMin;
+	ELSIF #Raw >= #RawMax THEN
+	    #FC_Scale := #EngMax;
+	ELSE
+	    #FC_Scale := #EngMin
+	               + (INT_TO_REAL(#Raw - #RawMin) / INT_TO_REAL(#Span))
+	               * (#EngMax - #EngMin);
+	END_IF;
+
+END_FUNCTION

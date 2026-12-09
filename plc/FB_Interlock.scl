@@ -1,0 +1,42 @@
+FUNCTION_BLOCK "FB_Interlock"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+// 塔机安全联锁（依据 GB 5144 的基本要求）：
+//   风速   >= 12.0 m/s  → 禁起升
+//   力矩   >= 110 %     → 禁起升 + 禁变幅
+//   吊重   >= 6.0 t     → 禁起升
+// 输出用「允许」而不是「禁止」，掉电或通讯中断时默认更安全。
+
+   VAR_INPUT
+      Wind : Real;
+      TorquePct : Real;
+      Load : Real;
+      WindLimit : Real := 12.0;
+      TorqueLimit : Real := 110.0;
+      LoadLimit : Real := 6.0;
+      Enable : Bool := TRUE;
+   END_VAR
+
+   VAR_OUTPUT
+      HoistEnable : Bool;
+      TrolleyEnable : Bool;
+      WindTrip : Bool;
+      TorqueTrip : Bool;
+      LoadTrip : Bool;
+   END_VAR
+
+BEGIN
+	IF NOT #Enable THEN
+	    #HoistEnable := FALSE;
+	    #TrolleyEnable := FALSE;
+	    RETURN;
+	END_IF;
+
+	#WindTrip := (#Wind >= #WindLimit);
+	#TorqueTrip := (#TorquePct >= #TorqueLimit);
+	#LoadTrip := (#Load >= #LoadLimit);
+
+	#HoistEnable := NOT (#WindTrip OR #TorqueTrip OR #LoadTrip);
+	#TrolleyEnable := NOT #TorqueTrip;
+
+END_FUNCTION_BLOCK

@@ -1,0 +1,34 @@
+FUNCTION_BLOCK "FB_AI_Filter"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+// 一阶低通滤波：y = y + K * (x - y)
+// K 越小越平滑、响应越慢。现场 500ms 轮询下取 0.25。
+// 上电首采样直接采用，避免输出从 0 缓慢爬升——否则开机头几秒
+// 会让「低限报警」误动作。
+
+   VAR_INPUT
+      In : Real;
+      K : Real := 0.25;
+      Reset : Bool := FALSE;
+   END_VAR
+
+   VAR_OUTPUT
+      Out : Real;
+   END_VAR
+
+   VAR
+      Init : Bool := FALSE;
+   END_VAR
+
+BEGIN
+	IF #Reset THEN
+	    #Init := FALSE;
+	    #Out := 0.0;
+	ELSIF NOT #Init THEN
+	    #Out := #In;
+	    #Init := TRUE;
+	ELSE
+	    #Out := #Out + #K * (#In - #Out);
+	END_IF;
+
+END_FUNCTION_BLOCK

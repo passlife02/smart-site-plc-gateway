@@ -1,0 +1,69 @@
+FUNCTION_BLOCK "FB_Alarm"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+// 越限报警，带回差（Hyst）与确认延时（Delay）。
+// 没有回差：值在阈值附近抖动会让报警反复跳变。
+// 没有延时：一个扫描周期的尖峰就报警。
+
+   VAR_INPUT
+      Value : Real;
+      Hi : Real := 100.0;
+      Lo : Real := -1.0E+38;
+      Hyst : Real := 1.0;
+      Delay : Time := T#1S;
+      Enable : Bool := TRUE;
+      Ack : Bool := FALSE;
+   END_VAR
+
+   VAR_OUTPUT
+      Active : Bool;
+      Over : Bool;
+      Under : Bool;
+   END_VAR
+
+   VAR
+      Timer : TON_TIME;
+      Confirm : Bool;
+   END_VAR
+
+BEGIN
+	IF NOT #Enable THEN
+	    #Active := FALSE;
+	    #Over := FALSE;
+	    #Under := FALSE;
+	    #Confirm := FALSE;
+	    #Timer(IN := FALSE);
+	    RETURN;
+	END_IF;
+
+	// 上限：超过 Hi 置位；回落到 Hi-Hyst 以下才复位
+	IF #Value > #Hi THEN
+	    #Over := TRUE;
+	ELSIF #Value <= (#Hi - #Hyst) THEN
+	    #Over := FALSE;
+	END_IF;
+
+	// 下限：低于 Lo 置位；回升到 Lo+Hyst 以上才复位
+	IF #Value < #Lo THEN
+	    #Under := TRUE;
+	ELSIF #Value >= (#Lo + #Hyst) THEN
+	    #Under := FALSE;
+	END_IF;
+
+	#Timer(IN := (#Over OR #Under),
+	       PT := #Delay);
+
+	IF #Timer.Q THEN
+	    #Confirm := TRUE;
+	ELSIF NOT (#Over OR #Under) THEN
+	    // 条件消失立刻清除确认，下一个尖峰要重新计时
+	    #Confirm := FALSE;
+	END_IF;
+
+	IF #Ack THEN
+	    #Confirm := FALSE;
+	END_IF;
+
+	#Active := #Confirm;
+
+END_FUNCTION_BLOCK
