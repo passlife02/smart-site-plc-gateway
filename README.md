@@ -336,4 +336,4 @@ python -m gateway.cli demo
 
 - 点一个 **Star**；
 - 如果你有真实设备，欢迎提 Issue 补充「现场点位映射」的案例；
-- 把联锁规则做成配置项的想法，欢迎在 Discussions 里讨论。
+- 把联锁规则做成配置项的想法，欢迎在 [Discussions](https://github.com/passlife02/smart-site-plc-gateway/discussions) 里讨论。

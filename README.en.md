@@ -243,6 +243,7 @@ python -m unittest discover -s tests -q
 python -m gateway.cli demo
 ```
 
+Design questions and real-device point mappings are welcome in [Discussions](https://github.com/passlife02/smart-site-plc-gateway/discussions).
 Security reports: see [SECURITY.md](SECURITY.md).
 
 ## License
