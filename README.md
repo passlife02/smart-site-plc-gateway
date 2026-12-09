@@ -146,7 +146,7 @@ smart-site-plc-gateway/
 
 | 项 | 要求 |
 |---|---|
-| Python | 3.9 及以上（CI 覆盖 3.9 – 3.13） |
+| Python | 3.9 及以上（本地在 3.15 上跑通全部 84 个测试；[`docs/ci.yml`](docs/ci.yml) 提供 3.9–3.13 矩阵模板） |
 | 第三方依赖 | **无**，不需要 `pip install` |
 | 操作系统 | Windows / Linux / macOS |
 | 网络 | 仅本机回环；demo 只用 `127.0.0.1` 的 TCP 端口 |

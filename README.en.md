@@ -146,7 +146,7 @@ smart-site-plc-gateway/
 
 | Item | Requirement |
 |---|---|
-| Python | 3.9+ (CI covers 3.9 – 3.13) |
+| Python | 3.9+ (all 84 tests pass locally on 3.15; [`docs/ci.yml`](docs/ci.yml) templates a 3.9–3.13 matrix) |
 | Third-party packages | **none** |
 | OS | Windows / Linux / macOS |
 | Network | loopback only; the demo uses TCP ports on `127.0.0.1` |
