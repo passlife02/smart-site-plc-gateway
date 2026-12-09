@@ -16,7 +16,7 @@
 `plc/*.scl` 和 `gateway/plc_logic.py` 是同一套逻辑的两份实现，
 **行为必须一致**。这么做的好处：
 
-1. 不用装 TIA Portal 也能跑单测（`tests/test_logic.py` 15 个用例）
+1. 不用装 TIA Portal 也能跑单测（`tests/test_logic.py` 14 个用例）
 2. 改了算法先改 Python、跑通测试、再同步到 SCL，比在博途里反复下载调试快得多
 3. 面试时可以直接演示「这套联锁逻辑是怎么验证的」
 

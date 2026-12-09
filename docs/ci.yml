@@ -1,0 +1,33 @@
+# GitHub Actions 工作流模板
+#
+# 用法：把本文件复制到 .github/workflows/ci.yml 即启用。注意推送该文件需要带
+# workflow 权限的凭据（经典 PAT 的 workflow scope，或 GitHub App / fine-grained token
+# 的 Workflows 权限）；没有该权限时 GitHub 会拒绝包含 .github/workflows 的推送。
+#
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 单元测试
+        run: python -m unittest discover -s tests -q
