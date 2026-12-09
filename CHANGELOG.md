@@ -3,6 +3,22 @@
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 格式，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.1.0] - 2026-12-09
+
+### 新增
+
+- 只读网页看板 `python -m gateway.web`：点位实时值、20 秒趋势、质量位、报警流水、缓冲待传、网关统计一页看全。
+  单文件零依赖（`http.server` + `sqlite3`），默认 `127.0.0.1:8080`。
+- 五个只读端点：`/api/status`（一次取全）、`/api/health`、`/api/snapshot`、`/api/series`、`/api/alarms`；
+  数据库以 `mode=ro` 打开，不与采集进程争写锁。
+- `--once`：不开服务器，把数据内联进 HTML 输出，用于写文档与贴周报的静态快照。
+- `docs/web-panel.md`：为什么只读、端点表、实现取舍与已知边界。
+
+### 测试
+
+- 新增 `tests/test_web.py` 6 条（页面、快照结构、health 计数、404、库缺失不崩、`--once`），
+  总数 84 → 90。
+
 ## [1.0.0] - 2026-12-09
 
 首个公开版本。
